@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8481c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MiamScan">
+<meta name="mobile-web-app-capable" content="yes">
+<title>MiamScan</title>
+<style>
+:root{--bg:#fff;--c:#fff;--t:#111;--m:#6b6b6b;--a:#e8481c;--line:#e6e6e6;--soft:#f4f4f2}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0e0e;--c:#0e0e0e;--t:#f4f4f4;--m:#9a9a9a;--a:#ff6a3d;--line:#2a2a2a;--soft:#1a1a1a}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--t);font:16px/1.45 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+main{max-width:440px;margin:auto;padding:16px}
+h2{font-size:26px;font-weight:800;letter-spacing:-1.5px;margin:0}h2 em{color:var(--a);font-style:normal}
+h3{font-size:18px;letter-spacing:-.5px;margin:28px 0 0}
+small{color:var(--m)}
+button,.btn{font:inherit;color:var(--bg);background:var(--t);border:0;border-radius:8px;padding:12px 14px;min-height:46px;width:100%;cursor:pointer;transition:transform .12s;font-weight:600}
+button:active,.btn:active{transform:scale(.97)}button:disabled{opacity:.55;cursor:default}
+input,select{font:inherit;color:var(--t);background:none;border:1px solid var(--line);border-radius:8px;padding:12px;min-height:46px;width:100%;margin-top:8px}
+label.btn{display:block;text-align:center;margin-top:8px}
+section,details{border-bottom:1px solid var(--line);padding:18px 0;margin:0}section:last-child{border-bottom:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row button{width:auto;background:none;color:var(--m);padding:8px 10px}
+.hero{display:block}
+#kcal{font-size:84px;font-weight:800;letter-spacing:-5px;line-height:1;font-variant-numeric:tabular-nums}
+.track{height:4px;background:var(--line);position:relative;border-radius:2px;overflow:hidden}
+.track::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v,0);background:var(--t);transition:width .25s}
+#ring{margin-top:16px;height:8px}#ring::after{background:var(--a)}
+.mac{padding:8px 0}.m{display:grid;grid-template-columns:90px 1fr 80px;align-items:center;gap:12px;padding:8px 0}.m small{text-align:right}
+.week{display:flex;gap:4px;margin:12px 0}
+.week button{background:none;color:var(--m);border-radius:0;border-bottom:2px solid transparent;padding:8px 0;font-size:12px;min-height:0}
+.week button b{display:block;font-size:16px;color:var(--t);font-weight:700}
+.week button.on{border-color:var(--a)}
+.meal{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}.meal:last-child{border-bottom:0}
+.meal img,.meal i{width:52px;height:52px;border-radius:6px;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:18px;font-weight:700;flex:none}
+.meal span{flex:1;min-width:0}.meal input{width:90px;margin:0;padding:6px;min-height:0}
+.meal .tools{display:flex;gap:4px;margin-top:4px}
+.meal .tools button{width:auto;background:none;color:var(--m);border:1px solid var(--line);font-size:12px;padding:4px 8px;min-height:0}
+#list{border:0;padding:0}
+#recent button{display:block;width:100%;text-align:left;margin-top:6px;background:none;color:var(--t);border:1px solid var(--line);font-weight:400}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:12px}
+.bars div{flex:1;background:var(--t);min-height:2px;border-radius:0}
+.days{display:flex;gap:6px;margin-top:6px}.days span{flex:1;text-align:center;font-size:12px;color:var(--m)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:space-around;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:var(--m);font-size:11px;font-weight:500;padding:6px;min-height:0;width:auto;flex:1}
+nav button.on{color:var(--t)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;font-size:30px;padding:0;background:var(--a);color:#fff;z-index:9;box-shadow:0 6px 18px #0003}
+dialog{border:0;margin:auto auto 0;padding:20px;width:100%;max-width:440px;max-height:88vh;overflow:auto;background:var(--bg);color:var(--t);border-radius:16px 16px 0 0;animation:up .22s ease-out}
+dialog::backdrop{background:#0008}
+dialog details{background:none;border-bottom:0;padding:8px 0}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.status{min-height:1.2em;display:block;margin:8px 0}
+.goal-form select,.goal-form input{margin-top:8px}
+.empty{color:var(--m);padding:12px 0}
+</style>
+</head>
+<body>
+<main>
+<div class="row"><div><h2>miamscan<em>.</em></h2><small>Bien manger sans se ruiner</small></div><small id="streak"></small></div>
+
+<div id="today">
+<div class="week" id="week"></div>
+<button id="setup" hidden>Calcule ton objectif en 30 secondes</button>
+<section class="hero"><div id="kcal"></div><small id="left"></small><div class="track" id="ring"></div></section>
+<div class="mac" id="macros"></div>
+<section class="row"><span>Eau : <b id="water"></b></span><span><button id="wm" aria-label="Retirer un verre">−</button><button id="wp">+ 1 verre</button></span></section>
+<h3>Repas du jour</h3>
+<section id="list"></section>
+</div>
+
+<div id="chef" hidden>
+<h3>Cuisine sans te ruiner</h3>
+<p id="noai"><small>Le coach a besoin de l'IA, indisponible ici. Tu peux saisir tes repas à la main.</small></p>
+<section id="coach" hidden><b>Coach petit budget</b>
+<select id="budget" aria-label="Budget par repas"><option value="2">Moins de 2 € par repas</option><option value="3" selected>Moins de 3 € par repas</option><option value="5">Moins de 5 € par repas</option></select>
+<label class="btn" id="tkBtn" hidden>Scanner mon ticket de caisse<input id="tk" type="file" accept="image/*" hidden></label>
+<div id="stock"></div>
+<input id="frigo" placeholder="J'ai : œufs, riz, tomates…">
+<label class="btn" id="fpBtn" hidden>Photo du frigo<input id="fp" type="file" accept="image/*" hidden></label>
+<button id="ask">Qu'est-ce qu'on mange ?</button><p id="cs" class="status" role="status"></p><div id="idea"></div></section>
+</div>
+
+<div id="progress" hidden>
+<section><b>7 derniers jours (kcal)</b><div class="bars" id="bars"></div><div class="days" id="days"></div><small id="avg"></small></section>
+<section><b>Cuisine maison (7 jours)</b><p id="cook"></p></section>
+<section><b>Poids</b><form id="wf"><input name="kg" type="number" step="0.1" min="40" max="250" placeholder="Poids du jour (kg)" required><button>Enregistrer</button></form><div id="weights"></div></section>
+</div>
+
+<div id="profile" hidden>
+<section><b>Mon objectif (adultes)</b><form id="goal" class="goal-form">
+<select name="s"><option value="5">Homme</option><option value="-161">Femme</option></select>
+<input name="age" type="number" min="18" max="99" placeholder="Âge" required>
+<input name="h" type="number" min="130" max="230" placeholder="Taille (cm)" required>
+<input name="w" type="number" min="40" max="250" placeholder="Poids (kg)" required>
+<select name="act"><option value="1.2">Peu actif</option><option value="1.45">Actif</option><option value="1.7">Très actif</option></select>
+<select name="adj"><option value="0">Maintenir</option><option value="-300">Perdre doucement</option><option value="300">Prendre</option></select>
+<button>Calculer</button></form><small>Estimation indicative, pas un avis médical.</small></section>
+<button id="wipe">Effacer mes données</button>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="row"><b id="sheetTitle">Ajouter un repas</b><button id="close" aria-label="Fermer">✕</button></div>
+<label class="btn" id="photoBtn" hidden>Photographier un repas<input id="photo" type="file" accept="image/*" hidden></label>
+<small id="status" class="status"></small>
+<input id="desc" placeholder="Ou décris : 2 œufs, pain, beurre" hidden><button id="descBtn" hidden>Estimer ma description</button>
+<div id="recent"></div>
+<details><summary>Saisie manuelle</summary><form id="add"><input name="nom" placeholder="Aliment" required><input name="kcal" type="number" min="0" placeholder="Calories" required>
+<div class="row"><input name="p" type="number" min="0" placeholder="Prot. g"><input name="g" type="number" min="0" placeholder="Gluc. g"><input name="l" type="number" min="0" placeholder="Lip. g"></div>
+<button>Ajouter</button></form></details>
+</dialog>
+
+<button id="fab" aria-label="Ajouter un repas">+</button>
+
+<dialog id="hello" aria-labelledby="helloTitle"><h2 id="helloTitle">Mange bien,<br>dépense moins.</h2><p>Photographie ton repas pour estimer les calories.</p><p>Scanne ton ticket de caisse pour savoir quoi cuisiner.</p><p><small>Pour les adultes. Les chiffres sont des estimations.</small></p>
+<button id="go">Calculer mon objectif</button><button id="skip" style="background:none;color:var(--m);margin-top:8px">Plus tard</button></dialog>
+
+<nav>
+<button data-v="today" class="on" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Journal</button>
+<button data-v="chef" aria-label="Coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 002 2v9M11 3v7a2 2 0 01-2 2M17 21V3c-3 1-4 5-4 9h4"/></svg>Coach</button>
+<button data-v="progress" aria-label="Progrès"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7"/></svg>Progrès</button>
+<button data-v="profile" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg>Profil</button>
+</nav>
+</main>
+
+<script>
+/* ---------- MANIFEST INTÉGRÉ (généré dynamiquement) ---------- */
+const manifest = {
+  name: "MiamScan", short_name: "MiamScan",
+  description: "Suivi alimentaire et coach cuisine petit budget",
+  start_url: location.href, display: "standalone", orientation: "portrait",
+  background_color: "#ffffff", theme_color: "#e8481c", lang: "fr",
+  icons: [
+    { src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#e8481c"/><text x="256" y="330" font-size="280" font-weight="800" text-anchor="middle" fill="#fff" font-family="system-ui">m</text></svg>`), sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+  ]
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+const manifestURL = URL.createObjectURL(manifestBlob);
+const link = document.createElement('link'); link.rel = 'manifest'; link.href = manifestURL;
+document.head.appendChild(link);
+
+/* ---------- SERVICE WORKER INTÉGRÉ (généré dynamiquement) ---------- */
+const swCode = `
+const CACHE='miamscan-v1';
+self.addEventListener('install',e=>{self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  e.respondWith(
+    caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
+      const copy=res.clone();
+      caches.open(CACHE).then(c=>c.put(e.request,copy));
+      return res;
+    }).catch(()=>caches.match(e.request)))
+  );
+});
+`;
+if('serviceWorker' in navigator){
+  const swBlob = new Blob([swCode], {type:'application/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(swURL).catch(() => {});
+  });
+}
+
+/* ---------- APP MIAMSCAN ---------- */
+const $ = id => document.getElementById(id);
+const iso = d => { const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),j=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${j}`; };
+const fr = (k,o) => new Date(k+'T12:00').toLocaleDateString('fr',o);
+const shift = (k,x) => { const d=new Date(k+'T12:00'); d.setDate(d.getDate()+x); return iso(d); };
+let day = iso(new Date());
+
+const DEFAULT = () => ({ goal:2000, days:{}, water:{}, w:{}, stock:[], set:0, hello:0 });
+function normalize(raw){
+  const S=DEFAULT();
+  if(!raw||typeof raw!=='object')return S;
+  if(Number.isFinite(+raw.goal)&&+raw.goal>=1000&&+raw.goal<=6000)S.goal=Math.round(+raw.goal);
+  if(raw.days&&typeof raw.days==='object'){
+    for(const[k,arr]of Object.entries(raw.days)){
+      if(!Array.isArray(arr))continue;
+      S.days[k]=arr.filter(Boolean).map(m=>({
+        nom:String(m.nom||'Repas').slice(0,120),
+        kcal:n(m.kcal),p:n(m.p),g:n(m.g),l:n(m.l),
+        img:typeof m.img==='string'?m.img:undefined,
+        cout:Math.max(0,+m.cout||0)
+      }));
+    }
+  }
+  if(raw.water&&typeof raw.water==='object')for(const[k,v]of Object.entries(raw.water))S.water[k]=Math.max(0,n(v));
+  if(raw.w&&typeof raw.w==='object')for(const[k,v]of Object.entries(raw.w))if(+v>=40&&+v<=250)S.w[k]=+v;
+  if(Array.isArray(raw.stock))S.stock=raw.stock.filter(x=>x&&x.nom).map(x=>({nom:String(x.nom).slice(0,120),prix:Math.max(0,+x.prix||0)}));
+  S.set=raw.set?1:0; S.hello=raw.hello?1:0;
+  return S;
+}
+let S=DEFAULT();
+try{ S=normalize(JSON.parse(localStorage.miam)); }catch(e){ S=DEFAULT(); }
+const meals = () => (S.days[day] ||= []);
+const save = () => { try{ localStorage.miam=JSON.stringify(S); }catch(e){} render(); };
+const n = v => Math.max(0,Math.round(+v||0));
+const n2 = (v,k) => k==='cout'?Math.max(0,+(+v).toFixed(2)):n(v);
+const el = (t,c,x) => { const e=document.createElement(t); if(c)e.className=c; if(x!==undefined)e.textContent=x; return e; };
+const eur = v => (+v).toFixed(2).replace('.',',')+' €';
+
+function render(){
+  const focusId = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.focus : null;
+  const t={kcal:0,p:0,g:0,l:0}; meals().forEach(m=>{for(const k in t)t[k]+=m[k]});
+  $('setup').hidden=!!S.set;
+  const total = k => (S.days[k]||[]).reduce((a,m)=>a+m.kcal,0);
+  const now = iso(new Date());
+
+  $('week').replaceChildren(...[...Array(7)].map((_,i)=>{
+    const k=shift(now,i-6);
+    const b=el('button',k===day?'on':'',fr(k,{weekday:'short'}));
+    b.append(el('b','',fr(k,{day:'numeric'})));
+    b.onclick=()=>{day=k;render()};
+    return b;
+  }));
+
+  let st=0;
+  for(let k=total(now)?now:shift(now,-1);total(k);k=shift(k,-1))st++;
+  $('streak').textContent=st>1?st+' jours de suite':'';
+
+  const diff=S.goal-t.kcal;
+  $('kcal').textContent=Math.abs(diff);
+  $('left').textContent=(diff<0?'kcal au-dessus':'kcal restantes')+' · objectif '+S.goal;
+  $('ring').style.setProperty('--v',Math.min(100,t.kcal/S.goal*100)+'%');
+
+  $('macros').replaceChildren(...[
+    ['Protéines','p',.25,4],['Glucides','g',.45,4],['Lipides','l',.30,9]
+  ].map(([name,k,part,cal])=>{
+    const max=Math.round(S.goal*part/cal);
+    const d=el('div','m');
+    const bar=el('div','track');
+    bar.style.setProperty('--v',Math.min(100,max?t[k]/max*100:0)+'%');
+    d.append(el('span','',name),bar,el('small','',t[k]+' / '+max+' g'));
+    return d;
+  }));
+
+  if(!meals().length){
+    $('list').replaceChildren(el('div','empty','Aucun repas. Touche + pour ajouter.'));
+  }else{
+    $('list').replaceChildren(...meals().map((m,i)=>{
+      const d=el('div','meal');
+      const pic=el(m.img?'img':'i','',m.img?'':String(m.nom).charAt(0).toUpperCase());
+      if(m.img){pic.src=m.img;pic.alt=''}
+      const sp=el('span');
+      const name=el('div','',`${m.nom} · ${m.kcal} kcal`);
+      const macro=el('small','',`P ${m.p} g · G ${m.g} g · L ${m.l} g`);
+      sp.append(name,macro);
+      const tools=el('div','tools');
+      const edit=el('button','','Modifier');
+      edit.onclick=()=>{
+        if(sp.querySelector('input'))return;
+        const q=el('input');
+        q.type='number';q.min=0;q.value=m.kcal;q.setAttribute('aria-label','Calories');q.dataset.focus='kcal-'+i;
+        sp.append(q);q.focus();
+        [['½',.5],['×2',2]].forEach(([label,r])=>{
+          const b=el('button','',label);
+          b.onclick=ev=>{ev.stopPropagation();['kcal','p','g','l','cout'].forEach(k=>m[k]=n2((m[k]||0)*r,k));save()};
+          sp.append(b);
+        });
+        q.onchange=()=>{if(q.value!==''){const r=m.kcal?n(q.value)/m.kcal:1;m.kcal=n(q.value);['p','g','l'].forEach(k=>m[k]=n(m[k]*r))}save()};
+        q.onblur=()=>setTimeout(()=>{if(document.activeElement!==q)render()},100);
+      };
+      const del=el('button','','✕');
+      del.setAttribute('aria-label','Supprimer '+m.nom);
+      del.onclick=()=>{meals().splice(i,1);save()};
+      tools.append(edit,del);sp.append(tools);
+      d.append(pic,sp);
+      return d;
+    }));
+  }
+
+  const stock=S.stock||[];
+  if(stock.length){
+    $('stock').replaceChildren(
+      el('h3','','Mon frigo · '+eur(stock.reduce((a,x)=>a+x.prix,0))),
+      ...stock.map((x,i)=>{
+        const d=el('div','meal');
+        const b=el('button','','✕');
+        b.setAttribute('aria-label','Retirer '+x.nom);
+        b.onclick=()=>{stock.splice(i,1);save()};
+        d.append(el('span','',x.nom),el('small','',eur(x.prix)),b);
+        return d;
+      }),
+      Object.assign(el('button','','Vider le frigo'),{onclick:()=>{S.stock=[];save()}})
+    );
+  }else{
+    $('stock').replaceChildren();
+  }
+
+  const w=(S.water||{})[day]||0;
+  $('water').textContent=w+(w>1?' verres':' verre');
+
+  const seen=new Map();
+  Object.keys(S.days).sort().reverse().forEach(k=>[...S.days[k]].reverse().forEach(m=>{
+    if(!seen.has(m.nom)&&seen.size<5)seen.set(m.nom,m);
+  }));
+  $('recent').replaceChildren(...(seen.size?[el('small','','Reprendre un repas récent'),...[...seen.values()].map(m=>{
+    const b=el('button','',m.nom+' · '+m.kcal+' kcal');
+    b.onclick=()=>addMeal(m);
+    return b;
+  })]:[]));
+
+  const home=[...Array(7)].flatMap((_,i)=>S.days[shift(now,-i)]||[]).filter(m=>m.cout);
+  $('cook').textContent=home.length?home.length+' repas · '+eur(home.reduce((a,m)=>a+m.cout,0)/home.length)+' en moyenne (estimation)':'Ajoute un repas depuis le Coach pour voir ton coût moyen.';
+
+  const keys=[...Array(7)].map((_,i)=>shift(now,i-6));
+  const v=keys.map(k=>(S.days[k]||[]).reduce((a,m)=>a+m.kcal,0));
+  const max=Math.max(S.goal,...v,1);
+  const f=v.filter(x=>x);
+  $('bars').replaceChildren(...v.map(x=>{const b=el('div');b.style.height=(x/max*100)+'%';b.title=x+' kcal';return b}));
+  $('days').replaceChildren(...keys.map((k,i)=>el('span','',fr(k,{weekday:'narrow'})+' '+v[i])));
+  $('avg').textContent=f.length?'Moyenne des jours saisis : '+Math.round(f.reduce((a,x)=>a+x,0)/f.length)+' kcal':'';
+
+  $('weights').replaceChildren(...Object.entries(S.w||{}).sort().reverse().slice(0,10).map(([k,w])=>el('div','meal',fr(k,{day:'numeric',month:'short'})+' : '+w+' kg')));
+
+  if(focusId){
+    const target=document.querySelector(`[data-focus="${focusId}"]`);
+    if(target){target.focus();}
+  }
+}
+
+const water=x=>{S.water||={};S.water[day]=Math.max(0,(S.water[day]||0)+x);save()};
+$('wp').onclick=()=>water(1);
+$('wm').onclick=()=>water(-1);
+
+$('wipe').onclick=e=>{
+  const b=e.target;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toucher encore pour tout effacer';return}
+  S=DEFAULT();delete b.dataset.sure;b.textContent='Effacer mes données';save();
+};
+
+const welcomed=()=>{S.hello=1;save();$('hello').close()};
+$('go').onclick=()=>{welcomed();document.querySelector('[data-v=profile]').click()};
+$('skip').onclick=welcomed;
+$('setup').onclick=()=>document.querySelector('[data-v=profile]').click();
+
+$('fab').onclick=()=>$('sheet').showModal();
+$('close').onclick=()=>$('sheet').close();
+$('sheet').addEventListener('close',()=>{ $('status').textContent=''; });
+
+$('wf').onsubmit=e=>{e.preventDefault();(S.w||={})[iso(new Date())]=+e.target.kg.value;e.target.reset();save()};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>{
+    x.classList.toggle('on',x===b);
+    $(x.dataset.v).hidden=x!==b;
+    $('fab').hidden=b.dataset.v!=='today';
+  });
+});
+
+const addMeal=m=>{
+  meals().push({nom:String(m.nom||'Repas'),kcal:n(m.kcal),p:n(m.p),g:n(m.g),l:n(m.l),img:m.img,cout:+m.cout||0});
+  save();$('sheet').close();
+};
+$('add').onsubmit=e=>{e.preventDefault();addMeal(Object.fromEntries(new FormData(e.target)));e.target.reset()};
+
+$('goal').onsubmit=e=>{
+  e.preventDefault();
+  const f=Object.fromEntries(new FormData(e.target));
+  const base=10*f.w+6.25*f.h-5*f.age+ +f.s;
+  S.set=1;S.goal=Math.round(Math.max(f.s==='5'?1500:1200,base*f.act+ +f.adj));
+  save();document.querySelector('[data-v=today]').click();
+};
+
+async function small(file){
+  const i=await createImageBitmap(file);
+  const r=Math.min(1,1024/Math.max(i.width,i.height));
+  const c=document.createElement('canvas');
+  c.width=i.width*r;c.height=i.height*r;
+  c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));
+}
+async function thumb(b){
+  const i=await createImageBitmap(b);
+  const c=document.createElement('canvas'),z=Math.min(i.width,i.height);
+  c.width=c.height=128;
+  c.getContext('2d').drawImage(i,(i.width-z)/2,(i.height-z)/2,z,z,0,0,128,128);
+  return c.toDataURL('image/jpeg',.7);
+}
+
+(async()=>{
+  const no=()=>$('status').textContent='Analyse photo indisponible ici : saisie manuelle possible.';
+  try{
+    const sample=window.claude&&await claude.use('sample');
+    if(!sample)return no();
+    $('desc').hidden=$('descBtn').hidden=false;$('coach').hidden=false;$('noai').hidden=true;
+    let busy=false;
+    const run=async(msg,fn)=>{
+      if(busy)return;busy=true;$('cs').textContent=msg;
+      try{$('cs').textContent=await fn()||''}catch(e){$('cs').textContent="Ça n'a pas marché, réessaie."}
+      busy=false;
+    };
+    const show=list=>$('idea').replaceChildren(...list.slice(0,3).map(r=>{
+      const d=el('section','');
+      const add=el('button','',"J'ai mangé ça");
+      d.append(el('h3','',String(r.nom)),el('b','',(+r.cout||0).toFixed(2).replace('.',',')+' € · '+n(r.kcal)+' kcal'),el('p','',String(r.etapes||'')));
+      if(r.acheter)d.append(el('small','','À acheter : '+r.acheter));
+      add.onclick=()=>{day=iso(new Date());addMeal(r);add.textContent='Ajouté au journal';add.disabled=true};
+      d.append(add);return d;
+    }));
+    const coach=file=>run('Je cherche des idées…',async()=>{
+      const t=(S.days[iso(new Date())]||[]).reduce((a,m)=>a+m.kcal,0);
+      const have=[$('frigo').value.trim(),...(S.stock||[]).map(x=>x.nom)].filter(Boolean).join(', ')||(file?'ceux visibles sur la photo':'courants');
+      const r=await sample.json("Tu es un coach cuisine petit budget pour adultes en France. Propose 3 repas simples à moins de "+$('budget').value+" € par portion. Objectif du jour : "+S.goal+" kcal, déjà mangé : "+t+" kcal. Toujours un vrai repas équilibré, même si l'objectif est atteint ; ne conseille jamais de sauter un repas ni de compenser. Utilise d'abord : "+have+'. Réponds uniquement en JSON : [{"nom":string,"cout":number en euros par portion,"kcal":number,"p":number,"g":number,"l":number,"etapes":string courte,"acheter":string, vide si rien}]',{cache:false,...(file?{images:[await small(file)]}:{})});
+      show(r);
+    });
+    $('ask').onclick=()=>coach();
+    $('fp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)coach(f)};
+    $('tk').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)run('Lecture du ticket…',async()=>{
+      const r=await sample.json('Lis ce ticket de caisse. Garde seulement les aliments, avec des noms clairs en français. Ignore toute information personnelle ou de paiement. Réponds uniquement en JSON : [{"nom":string,"prix":number}]. Liste vide si illisible.',{images:[await small(f)]});
+      if(!r.length)return 'Aucun aliment lu. Reprends la photo bien à plat.';
+      S.stock||=[];r.forEach(x=>{const it={nom:String(x.nom),prix:+x.prix||0};if(!S.stock.some(y=>y.nom===it.nom&&y.prix===it.prix))S.stock.push(it)});save();return r.length+' aliments ajoutés. Vérifie la liste.';
+    })};
+    $('descBtn').onclick=async()=>{
